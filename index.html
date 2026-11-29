@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>업글미 글감 공장</title>
+<meta name="description" content="어떤 업종이든 1분이면 일주일치 SNS 글감 7개. 가입·연락처 없이 바로 써보세요.">
+<meta property="og:title" content="업글미 글감 공장">
+<meta property="og:description" content="어떤 업종이든 1분이면 일주일치 SNS 글감 7개. 가입·연락처 없이 바로 써보세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@400;500;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 형광 노랑 간판 띠 → 왼쪽 '글감 주문서', 오른쪽 인스타 피드처럼 7일치 게시물 */
+:root{
+  --sign:#FFD60A;        /* 간판 노랑 */
+  --night:#17160F;       /* 간판 검정 (항상 어두운 면) */
+  --on-night:#FFD60A;
+  --ground:#EDEDE6;
+  --paper:#FFFFFF;
+  --fg:#17160F;
+  --mute:#65645A;
+  --line:#D6D5CB;
+  --tag:#1F55D0;
+  --marker:#FFE45C;
+  --font-display:"Black Han Sans","Noto Sans KR",sans-serif;
+  --font-body:"IBM Plex Sans KR","Noto Sans KR",system-ui,sans-serif;
+  --font-hand:"Nanum Pen Script","Nanum Pen",cursive;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --night:#0A0A07; --ground:#121210; --paper:#1C1C18; --fg:#F2F1E8; --mute:#A3A296;
+    --line:#33332B; --tag:#86A8FF; --marker:rgba(255,214,10,.32); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --night:#0A0A07; --ground:#121210; --paper:#1C1C18; --fg:#F2F1E8; --mute:#A3A296;
+  --line:#33332B; --tag:#86A8FF; --marker:rgba(255,214,10,.32); color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--ground);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.gutter{max-width:1180px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+
+/* ---------- 간판 띠 ---------- */
+.sign{background:var(--sign);color:#17160F;position:relative;overflow:hidden}
+.sign .gutter{padding-block:22px 38px;position:relative}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:22px;letter-spacing:.01em}
+.brand i{display:inline-grid;place-items:center;width:34px;height:34px;background:#17160F;color:var(--sign);border-radius:6px;font-style:normal;font-size:19px}
+.sign h1{font-family:var(--font-display);font-weight:400;font-size:clamp(46px,10.5vw,112px);line-height:.98;letter-spacing:-.02em;margin:34px 0 0;text-wrap:balance}
+.sign h1 span{display:block}
+.sign h1 .under{display:inline;background:linear-gradient(transparent 62%, rgba(23,22,15,.16) 62%)}
+.lede{font-size:clamp(17px,2.3vw,21px);font-weight:500;margin:20px 0 0;max-width:34em;word-break:keep-all}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.facts span{border:2px solid #17160F;border-radius:999px;padding:4px 12px;font-weight:700;font-size:14px}
+.stamp{position:absolute;right:max(16px, env(safe-area-inset-right, 0px));top:84px;width:150px;height:150px;border-radius:50%;background:#17160F;color:var(--sign);display:grid;place-items:center;text-align:center;font-family:var(--font-display);font-size:22px;line-height:1.15;transform:rotate(-12deg)}
+.stamp b{display:block;font-size:52px;font-weight:400;line-height:1}
+@media (max-width:820px){.stamp{display:none}}
+
+.ticker{background:var(--night);color:var(--on-night);overflow:hidden;white-space:nowrap;font-family:var(--font-display);font-size:18px;padding-block:10px}
+.ticker div{display:inline-block;padding-left:100%;animation:run 38s linear infinite}
+.ticker em{font-style:normal;opacity:.45;margin:0 14px}
+@keyframes run{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.ticker div{animation:none;padding-left:16px}}
+
+/* ---------- 본문 2단 ---------- */
+.main{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:40px;align-items:start;padding-block:36px 20px}
+@media (max-width:900px){.main{grid-template-columns:minmax(0,1fr);gap:28px}}
+
+/* 주문서 */
+.order{background:var(--paper);border:2px solid var(--fg);border-radius:4px;position:sticky;top:16px}
+@media (max-width:900px){.order{position:static}}
+.order-top{background:var(--fg);color:var(--ground);padding:12px 18px;display:flex;justify-content:space-between;align-items:baseline}
+.order-top b{font-family:var(--font-display);font-weight:400;font-size:22px}
+.order-top small{font-size:12px;letter-spacing:.08em;opacity:.75}
+.order form{padding:18px;display:grid;gap:16px}
+.field{display:grid;gap:6px}
+.field label{font-weight:700;font-size:15px;display:flex;gap:8px;align-items:baseline;word-break:keep-all}
+.field label .n{font-family:var(--font-display);font-weight:400;background:var(--sign);color:#17160F;min-width:24px;height:24px;border-radius:50%;display:inline-grid;place-items:center;font-size:14px;flex:none}
+.field label small{font-weight:400;color:var(--mute);font-size:13px}
+input,textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:4px;background:var(--paper);color:var(--fg)}
+input:focus,textarea:focus{outline:none;border-color:var(--fg);box-shadow:0 0 0 3px var(--marker)}
+textarea{min-height:72px;resize:vertical}
+.tear{border:0;border-top:2px dashed var(--line);margin:4px -18px}
+details summary{cursor:pointer;font-weight:700;font-size:15px;color:var(--mute);list-style:none;display:flex;justify-content:space-between}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";font-family:var(--font-display);font-size:20px;line-height:1}
+details[open] summary::after{content:"−"}
+details .more{display:grid;gap:14px;margin-top:14px}
+.go{border:0;background:var(--night);color:var(--on-night);font-family:var(--font-display);font-size:24px;padding:16px;border-radius:4px;cursor:pointer;transition:transform .12s}
+.go:hover{transform:translateY(-2px)}
+.go:active{transform:translateY(0)}
+.err{color:#D2321B;font-size:14px;font-weight:700;margin:-6px 0 0}
+.err:empty{display:none}
+.samples{padding:0 18px 18px;display:grid;gap:8px}
+.samples p{margin:0;font-size:13px;color:var(--mute);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:5px 11px;font-size:14px;cursor:pointer}
+.chip:hover,.chip[aria-pressed="true"]{border-color:var(--fg);background:var(--sign);color:#17160F}
+
+/* 피드 */
+.feed-head{display:grid;gap:14px;margin-bottom:18px}
+.feed-title{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px}
+.feed-title h2{font-family:var(--font-display);font-weight:400;font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0;text-wrap:balance;word-break:keep-all}
+.is-example{display:inline-block;background:var(--fg);color:var(--ground);font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;margin-bottom:8px}
+.is-example[hidden]{display:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tool{border:2px solid var(--fg);background:var(--paper);border-radius:4px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer}
+.tool:hover{background:var(--sign);color:#17160F}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.week button{border:0;background:var(--paper);border-bottom:3px solid var(--line);padding:8px 0 6px;cursor:pointer;display:grid;gap:0;text-align:center}
+.week button b{font-family:var(--font-display);font-weight:400;font-size:20px;line-height:1.1}
+.week button small{font-size:11px;color:var(--mute)}
+.week button:hover{border-bottom-color:var(--sign)}
+.hand-note{background:var(--paper);border-left:6px solid var(--sign);padding:10px 14px;font-size:15px;word-break:keep-all}
+.hand-note .ph{font-size:22px}
+
+.posts{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:22px}
+.post{background:var(--paper);border:1px solid var(--line);border-radius:6px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:16px;min-width:0}
+.post-head{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ava{width:34px;height:34px;border-radius:50%;background:var(--sign);color:#17160F;display:grid;place-items:center;font-family:var(--font-display);font-size:16px;box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--fg);flex:none}
+.post-head div{display:grid;line-height:1.3;min-width:0}
+.post-head b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.post-head small{font-size:12px;color:var(--mute)}
+.copy{margin-left:auto;border:1.5px solid var(--fg);background:transparent;border-radius:4px;font-size:13px;font-weight:700;padding:5px 10px;cursor:pointer;flex:none}
+.copy:hover{background:var(--sign);color:#17160F}
+
+.cover{aspect-ratio:4/5;max-width:100%;position:relative;padding:22px;display:flex;flex-direction:column;justify-content:center}
+.cover-day{position:absolute;top:16px;left:18px;font-family:var(--font-display);font-size:15px;padding:2px 10px;border-radius:999px}
+.cover-size{position:absolute;top:18px;right:18px;font-size:11px;letter-spacing:.06em;opacity:.55;font-variant-numeric:tabular-nums}
+.cover-hook{font-family:var(--font-display);font-weight:400;font-size:clamp(26px,3.2vw,36px);line-height:1.22;margin:0;word-break:keep-all;text-wrap:balance}
+.cover-hook.mid{font-size:clamp(24px,2.8vw,31px)}
+.cover-hook.long{font-size:clamp(21px,2.4vw,26px)}
+.cover-shop{position:absolute;bottom:16px;left:22px;font-weight:700;font-size:13px;opacity:.75}
+.c-sign{background:var(--sign);color:#17160F}
+.c-sign .cover-day{background:#17160F;color:var(--sign)}
+.c-night{background:#17160F;color:#FFD60A}
+.c-night .cover-day{background:#FFD60A;color:#17160F}
+.c-night .cover-hook{color:#FFFFFF}
+.c-paper{background:#FFFFFF;color:#17160F;border-bottom:1px solid var(--line)}
+.c-paper .cover-day{background:#FFD60A;color:#17160F}
+.c-paper .cover-hook{background:linear-gradient(transparent 58%, #FFE45C 58%);display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.c-paper .hook-wrap{display:block}
+
+.actions{display:flex;gap:14px;padding:10px 12px 0}
+.actions svg{width:24px;height:24px;stroke:var(--fg);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.actions .save{margin-left:auto}
+.caption{padding:8px 12px 4px;font-size:15px;min-width:0}
+.caption .hook{font-weight:700;margin:0 0 6px;word-break:keep-all}
+.caption .hook b{margin-right:6px}
+.caption .body{white-space:pre-wrap;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.ph{font-family:var(--font-hand);font-size:1.45em;line-height:1;background:var(--marker);padding:0 4px;border-radius:2px;color:var(--fg)}
+.caption .tags{color:var(--tag);margin:10px 0 0;font-size:14px;overflow-wrap:anywhere}
+.post-foot{margin-top:auto;border-top:1px dashed var(--line);padding:10px 12px 12px;display:grid;gap:4px;font-size:14px}
+.post-foot .lbl{font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--mute)}
+.post-foot .count{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;text-align:right}
+
+/* 신청 띠 */
+.offer{background:var(--night);color:#F2F1E8;margin-top:56px}
+.offer .gutter{padding-block:44px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center}
+@media (max-width:820px){.offer .gutter{grid-template-columns:minmax(0,1fr)}}
+.offer h3{font-family:var(--font-display);font-weight:400;color:var(--on-night);font-size:clamp(30px,5vw,48px);line-height:1.1;margin:0 0 10px;text-wrap:balance;word-break:keep-all}
+.offer p{margin:0;opacity:.85;word-break:keep-all}
+.offer ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.offer li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:8px;font-weight:700}
+.offer li span{color:var(--on-night);font-family:var(--font-display);font-weight:400}
+.offer .price{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 0}
+.offer .price span{display:grid;gap:4px;font-weight:700}
+.offer .price .open{font-style:normal;background:var(--sign);color:#17160F;padding:2px 10px;border-radius:999px;font-size:14px;justify-self:start}
+.offer .price s{opacity:.6;font-size:15px}
+.offer .price b{font-family:var(--font-display);font-weight:400;color:var(--on-night);font-size:clamp(34px,5vw,46px);line-height:1;font-variant-numeric:tabular-nums}
+.offer .apply{display:block;text-align:center;margin-top:18px;background:var(--sign);color:#17160F;text-decoration:none;font-family:var(--font-display);font-size:24px;padding:15px;border-radius:4px}
+.offer .apply:hover{filter:brightness(1.06)}
+
+.share{padding-block:34px 50px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.share p{margin:0;font-weight:700;word-break:keep-all}
+.share small{display:block;font-weight:400;color:var(--mute)}
+
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom, 0px));transform:translate(-50%,16px);background:var(--night);color:var(--on-night);padding:10px 18px;border-radius:999px;font-weight:700;font-size:15px;opacity:0;transition:.22s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<meta property="og:url" content="https://rbh01061121-collab.github.io/upgleme-sns/">
+<meta property="og:type" content="website">
+</head>
+<body>
+
+<section class="sign">
+  <div class="gutter">
+    <div class="brand"><i>업</i>업글미 글감 공장</div>
+    <h1><span>"오늘 뭐</span><span>올리지?"</span></h1>
+    <p class="lede">업종이랑 손님 고민만 적으면 <span class="under">월요일부터 일요일까지 인스타 글 7개</span>가 1분 만에 나와요.</p>
+    <div class="facts"><span>가입 없음</span><span>연락처 안 받음</span><span>완전 무료</span></div>
+    <div class="stamp" aria-hidden="true"><div><b>7</b>일치<br>한 번에</div></div>
+  </div>
+</section>
+<div class="ticker" aria-hidden="true"><div>반찬가게<em>/</em>카페<em>/</em>미용실<em>/</em>네일샵<em>/</em>필라테스<em>/</em>태권도장<em>/</em>수학학원<em>/</em>한의원<em>/</em>애견미용<em>/</em>꽃집<em>/</em>떡집<em>/</em>자동차 정비<em>/</em>글램핑<em>/</em>세무사<em>/</em>공방<em>/</em>보험설계사<em>/</em>어떤 업종이든 OK</div></div>
+
+<div class="gutter main">
+  <aside class="order" aria-label="글감 주문서">
+    <div class="order-top"><b>글감 주문서</b><small>3칸이면 끝</small></div>
+    <form id="form" novalidate>
+      <div class="field">
+        <label for="biz"><span class="n">1</span>어떤 가게를 하세요?</label>
+        <input id="biz" placeholder="예: 동네 반찬가게, 1인 미용실" maxlength="30" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="worry"><span class="n">2</span>손님들이 제일 자주 하는 고민이나 말은요?</label>
+        <textarea id="worry" placeholder="예: 혼자 사는데 반찬 사면 다 못 먹고 버려요" maxlength="80"></textarea>
+      </div>
+      <div class="field">
+        <label for="news"><span class="n">3</span>이번 주 알릴 소식 <small>없으면 비워두세요</small></label>
+        <input id="news" placeholder="예: 금요일까지 3팩 사면 1팩 더" maxlength="80" autocomplete="off">
+      </div>
+      <hr class="tear">
+      <details id="moreBox">
+        <summary>더 적으면 글이 더 좋아져요</summary>
+        <div class="more">
+          <div class="field"><label for="name">가게 이름</label><input id="name" placeholder="예: 엄마손반찬" maxlength="20" autocomplete="off"></div>
+          <div class="field"><label for="region">동네</label><input id="region" placeholder="예: 향남" maxlength="12" autocomplete="off"></div>
+          <div class="field"><label for="strength">우리 가게가 꼭 지키는 것</label><input id="strength" placeholder="예: 그날 만든 반찬만 팔기" maxlength="50" autocomplete="off"></div>
+        </div>
+      </details>
+      <p class="err" id="err" role="alert"></p>
+      <button class="go" id="go" type="submit">7일치 뽑기 →</button>
+    </form>
+    <div class="samples">
+      <p>다른 업종 예시 보기</p>
+      <div class="chips" id="chips"></div>
+    </div>
+  </aside>
+
+  <section class="feed" id="result" aria-live="polite">
+    <div class="feed-head">
+      <div class="feed-title">
+        <div>
+          <span class="is-example" id="exBadge">예시 화면이에요 · 왼쪽에 우리 가게를 넣어보세요</span>
+          <h2 id="rtitle">일주일 글감 7개</h2>
+        </div>
+        <div class="tools">
+          <button class="tool" id="again" type="button">다른 글로 다시 뽑기</button>
+          <button class="tool" id="copyAll" type="button">7개 전부 복사</button>
+        </div>
+      </div>
+      <nav class="week" id="week" aria-label="요일로 이동"></nav>
+      <p class="hand-note"><span class="ph">손글씨로 표시된 칸</span>만 사장님 말로 바꿔서 올리세요. 그 한 줄이 들어가야 진짜 우리 가게 글이 돼요.</p>
+    </div>
+    <div class="posts" id="posts"></div>
+  </section>
+</div>
+
+<section class="offer">
+  <div class="gutter">
+    <div>
+      <h3 id="ctaTitle"></h3>
+      <p id="ctaDesc"></p>
+    </div>
+    <div>
+      <ul id="ctaList"></ul>
+      <p class="price"><span><em class="open">오픈 기념</em><s id="ctaList2"></s></span><b id="ctaPrice"></b></p>
+      <a class="apply" id="ctaBtn" target="_blank" rel="noopener"></a>
+    </div>
+  </div>
+</section>
+
+<div class="gutter share">
+  <p>주변에 SNS 때문에 고민하는 사장님 계신가요?<small>링크 하나만 보내주시면 돼요.</small></p>
+  <button class="tool" id="shareBtn" type="button">생성기 링크 보내기</button>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ===== 여기만 바꾸면 됩니다 ===== */
+const CONFIG = {
+  ctaTitle: '한 달치 글감 30개 + 릴스 대본까지 받고 싶다면?',
+  ctaDesc: '우리 가게에 딱 맞춰서 사람이 직접 써드려요.',
+  ctaList: ['✔ 한 달치 글감 30개', '✔ 바로 찍을 수 있는 릴스 대본 4개', '✔ 업종 맞춤 해시태그 세트'],
+  price: '29,000원',
+  listPrice: '49,000원',
+  ctaButton: '카톡으로 신청하기',
+  ctaUrl: 'https://open.kakao.com/o/s1mUtsVi'   // ← 카카오톡 오픈채팅 링크나 결제 링크를 따옴표 안에 넣으세요
+};
+/* ================================ */
+
+const EXAMPLES = [
+  {label:'🍱 반찬가게', biz:'동네 반찬가게', worry:'혼자 사는데 반찬 사면 다 못 먹고 버려요', news:'금요일까지 3팩 사면 1팩 더 드려요', name:'엄마손반찬', region:'향남', strength:'매일 아침 그날 만든 반찬만 팔기'},
+  {label:'💇 1인 미용실', biz:'1인 미용실', worry:'머리숱이 적어서 어떤 머리를 해도 안 어울려요', news:'', name:'', region:'', strength:''},
+  {label:'🧘 필라테스', biz:'필라테스', worry:'몸이 너무 뻣뻣해서 따라갈 수 있을지 걱정돼요', news:'이번 주 첫 체험 수업 1만원', name:'', region:'', strength:''},
+  {label:'📚 수학학원', biz:'초등 수학학원', worry:'아이가 수학만 보면 울어요', news:'', name:'', region:'', strength:'한 반 6명 넘지 않기'},
+  {label:'💐 꽃집', biz:'꽃집', worry:'꽃 선물은 하고 싶은데 뭘 골라야 할지 모르겠어요', news:'', name:'', region:'', strength:''},
+  {label:'🔧 자동차 정비', biz:'자동차 정비소', worry:'정비소 가면 바가지 쓸까 봐 무서워요', news:'', name:'', region:'', strength:'고치기 전에 사진 보여드리고 설명하기'}
+];
+
+const CATS = [
+  {kw:['반찬','카페','커피','디저트','베이커리','빵','식당','음식','고기','치킨','피자','분식','국밥','술집','포차','도시락','떡','케이크','레스토랑','횟집','이자카야','브런치','김밥','족발','밀키트','정육','과일','맛집','베이글','샐러드','한식','중식','일식'], who:'손님', visit:'방문', act:'드셔보신', item:'메뉴', place:'매장', tag:'맛집', boss:'사장'},
+  {kw:['애견','반려','펫','강아지','고양이','동물병원'], who:'보호자님', visit:'방문', act:'다녀가신', item:'케어', place:'매장', tag:'반려견', boss:'원장'},
+  {kw:['필라테스','요가','헬스','pt','피티','크로스핏','복싱','태권도','수영','골프','클라이밍','댄스','발레','주짓수','짐','운동'], who:'회원님', visit:'체험', act:'수업 들어보신', item:'수업', place:'센터', tag:'운동', boss:'원장'},
+  {kw:['미용','헤어','네일','속눈썹','피부관리','왁싱','에스테틱','뷰티','메이크업','두피','반영구','마사지','살롱','바버'], who:'고객님', visit:'예약', act:'받아보신', item:'시술', place:'샵', tag:'뷰티', boss:'원장'},
+  {kw:['학원','과외','공부방','교습','수학','영어','피아노','미술','코딩','논술','독서','교실','레슨','강의','클래스','어린이집','유치원'], who:'학부모님', visit:'상담', act:'아이를 보내주신', item:'수업', place:'학원', tag:'학원', boss:'원장'},
+  {kw:['병원','의원','치과','한의원','약국','외과','피부과','안과','재활','도수','심리','상담센터'], who:'환자분', visit:'내원', act:'진료받으신', item:'진료', place:'병원', tag:'병원', boss:'원장'},
+  {kw:['펜션','숙소','게스트하우스','호텔','캠핑','글램핑','민박','풀빌라','스테이'], who:'손님', visit:'예약', act:'묵어보신', item:'객실', place:'숙소', tag:'숙소', boss:'사장'},
+  {kw:['꽃','플라워','옷','의류','쇼핑몰','소품','문구','안경','가구','편집샵','액세서리','화장품','스토어','잡화','신발'], who:'손님', visit:'방문', act:'구매하신', item:'상품', place:'매장', tag:'선물', boss:'사장'},
+  {kw:['세탁','수선','청소','이사','인테리어','수리','부동산','사진','스냅','자동차','정비','세차','공방','렌탈','철물','설비','도배'], who:'고객님', visit:'상담', act:'이용하신', item:'서비스', place:'가게', tag:'추천', boss:'대표'}
+];
+const DEFAULT_CAT = {who:'고객님', visit:'상담', act:'이용하신', item:'서비스', place:'팀', tag:'추천', boss:'대표'};
+
+/* 한국어 조사 붙이기 */
+function jong(w){
+  const s=(w||'').trim(); const c=s.charCodeAt(s.length-1);
+  if(c>=0xAC00&&c<=0xD7A3) return (c-0xAC00)%28;
+  return /[013678lmnLMN]$/.test(s)?1:0;
+}
+function j(w,pair){
+  const [a,b]=pair.split('/'); const t=jong(w);
+  if(pair==='으로/로') return w+(t===0||t===8?'로':'으로');
+  return w+(t?a:b);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+
+function placeWord(biz,fallback){
+  const last=biz.trim().split(/\s+/).pop();
+  return /(가게|집|실|샵|숍|원|장|소|관|점|센터|카페|사무실|스튜디오|병원|공방|도장|하우스|펜션)$/.test(last)?last:fallback;
+}
+function pickCat(biz){
+  const b=biz.replace(/\s/g,'').toLowerCase();
+  for(const c of CATS){ if(c.kw.some(k=>b.includes(k))) return c; }
+  return DEFAULT_CAT;
+}
+
+/* 7일 글 틀: 요일마다 2가지 버전 */
+const DAYS = [
+ {day:'월', type:'공감 글', tag:'공감', v:[
+  v=>({hook:`"${v.worry}" 혹시 이런 고민 있으세요?`,
+   body:`${v.who}들께 정말 자주 듣는 이야기예요.\n"${v.worry}"\n\n말 꺼내기 민망해서 혼자 고민하시는 분들이 생각보다 많아요.\n그런데 이건 절대 이상한 고민이 아니에요. 같은 고민으로 찾아오시는 분이 정말 많거든요.\n\n비슷한 고민 있으시면 댓글로 "저도요" 한마디만 남겨주세요.\n다음 글에서 같이 풀어볼게요 🙂`,
+   shot:`고민 문장을 종이에 손글씨로 써서 찍기 → 사진 위에 "${v.worry}" 자막`}),
+  v=>({hook:`${v.who}들이 처음 만나면 제일 먼저 하시는 말`,
+   body:`"${v.worry}"\n\n처음 뵙는 ${v.who}들 열에 일곱은 이 말씀부터 하세요.\n저는 이 말을 들으면 오히려 반가워요. 솔직하게 말씀해 주셔야 제대로 도와드릴 수 있거든요.\n\n혼자 고민만 하고 계셨다면 편하게 물어보세요.\n물어보는 건 공짜예요 😊`,
+   shot:`문을 열고 들어오는 장면 3초 → ${v.who} 말을 자막으로`})
+ ]},
+ {day:'화', type:'꿀팁 글', tag:'꿀팁', v:[
+  v=>({hook:`"${v.worry}" 하시는 분들께 드리는 꿀팁 3가지`,
+   body:`이 고민 하시는 분들께 ${v.biz} ${j(v.boss,'으로/로')}서 꼭 알려드리고 싶은 팁이에요.\n\n✔ 첫째, [${v.boss}님이 늘 해주는 조언 1]\n✔ 둘째, [${v.boss}님이 늘 해주는 조언 2]\n✔ 셋째, 혼자 해결하려고 너무 애쓰지 않기\n\n이 세 가지만 지켜도 확실히 달라져요.\n저장해두고 필요할 때 꺼내 보세요 📌`,
+   shot:`손가락으로 1, 2, 3을 세면서 말하는 짧은 영상 (얼굴 안 나와도 OK)`}),
+  v=>({hook:`${v.biz} ${j(v.boss,'이/가')} 절대 안 하는 행동 3가지`,
+   body:`오래 일하다 보니 "이것만은 안 한다" 하는 게 생겼어요.\n\n❌ [하면 손해 보는 행동 1]\n❌ [하면 손해 보는 행동 2]\n❌ "${v.worry}" 하면서 그냥 참고 넘기기\n\n특히 마지막은 정말 많은 분들이 하시는 실수예요.\n하나라도 해당되면 저장해두세요 📌`,
+   shot:`빨간 X 표시 3개를 화면에 하나씩 띄우는 카드뉴스 3장`})
+ ]},
+ {day:'수', type:'비하인드 글', tag:'일상', v:[
+  v=>({hook:`${v.who}들은 모르는 ${v.boss}의 하루 시작 30분`,
+   body:`${v.who}들을 만나기 전 30분이 제일 바빠요.\n[하루 시작 전에 꼭 하는 일 1], [꼭 하는 일 2]까지 마쳐야 하루가 시작돼요.\n\n이렇게까지 하는 이유는 하나예요.\n"${v.strength}"\n\n${v.who}들은 몰라도 괜찮아요. 오셨을 때 "여기 좋다" 한마디면 충분하거든요 ☺️`,
+   shot:`하루 준비 3컷을 빠르게 이어 붙이기 (도착 → 정리 → 첫 준비)`}),
+  v=>({hook:`오늘 ${v.name}에서 제일 공들인 일`,
+   body:`요즘 가장 신경 쓰는 건 [요즘 공들이는 것]이에요.\n별거 아닌 것 같아도 이 차이를 ${v.who}들은 귀신같이 알아채시더라고요.\n\n저희가 꼭 지키는 원칙은\n"${v.strength}"\n\n오늘도 그 원칙대로 준비했습니다 💪`,
+   shot:`손만 나오게 일하는 장면을 가까이서 10초`})
+ ]},
+ {day:'목', type:'후기 글', tag:'후기', v:[
+  v=>({hook:`"${v.worry}" 하시던 ${v.who}, 지금은 이렇게 달라지셨어요`,
+   body:`처음 오셨을 때 이분도 "${v.worry}" 하셨어요.\n\n[함께한 기간] 동안\n✔ [달라진 점 1]\n✔ [달라진 점 2]\n\n얼마 전엔 "진작 올걸 그랬어요" 하시더라고요.\n이런 말 들을 때 ${j(v.biz,'을/를')} 하길 정말 잘했다 싶어요 🥹\n\n(${v.who}께 허락받고 올리는 이야기예요)`,
+   shot:`${v.who} 후기 카톡이나 메모를 캡처해서 이름은 가리고 올리기`}),
+  v=>({hook:`${v.who}께 받은 이 한마디에 하루 피로가 싹 풀렸어요`,
+   body:`"[손님이 해주신 말]"\n\n${v.act} ${v.who}께서 해주신 말씀이에요.\n처음엔 "${v.worry}" 하시며 걱정이 많으셨던 분이라 더 뭉클했어요.\n\n이런 한마디 덕분에 오늘도 힘내서 문 엽니다.\n감사합니다 🙏`,
+   shot:`${v.who} 말을 손글씨로 써서 벽 한쪽에 붙여두고 찍기`})
+ ]},
+ {day:'금', type:'소식 글', tag:'이벤트', v:[
+  v=>v.news?({hook:`📢 이번 주 ${v.name} 소식, 놓치지 마세요`,
+   body:`${v.news}\n\n기간은 [언제까지]예요.\n궁금한 점은 댓글이나 DM으로 편하게 물어봐 주세요.\n주변에 필요하신 분 있으면 공유도 부탁드려요 🙏`,
+   shot:`소식 내용을 큰 글씨 한 장으로 만들어 첫 장에 올리기`})
+  :({hook:`이번 주 ${v.name} 추천 ${v.item}`,
+   body:`이번 주 추천은 바로 이거예요 👉 [추천 ${v.item}]\n\n추천하는 이유는\n✔ [추천 이유 한 줄]\n✔ "${v.worry}" 하시는 분께 특히 잘 맞아요\n\n${v.visit}하실 때 "글 보고 왔어요" 말씀해 주시면 작은 서비스 챙겨드릴게요 🎁`,
+   shot:`추천 ${v.item} 사진 한 장을 밝은 창가에서 찍기`}),
+  v=>v.news?({hook:`이번 주만 이렇게 해요`,
+   body:`${v.news}\n\n자주 하는 일이 아니라서 미리 알려드려요.\n${v.visit} 전에 한 번 연락 주시면 더 편하게 안내해 드릴게요 😊\n\n이 글 저장해두셨다가 보여주셔도 돼요 📌`,
+   shot:`달력에 이번 주 날짜를 동그라미 치는 장면`})
+  :({hook:`처음 오시는 분께 드리는 작은 선물`,
+   body:`${v.name}에 처음 ${v.visit}하시는 분들께 이번 주 동안 [작은 혜택]을 드려요.\n\n"${v.worry}" 때문에 망설이셨다면 이번 기회에 가볍게 들러보세요.\n이 글 저장해두셨다가 보여주시면 돼요 📌`,
+   shot:`작은 선물을 포장하는 손 클로즈업`})
+ ]},
+ {day:'토', type:'질문답변 글', tag:'QnA', v:[
+  v=>({hook:`처음 문의 주시는 분들이 제일 많이 묻는 질문 3가지`,
+   body:`Q. 처음인데 괜찮을까요?\nA. 그럼요! [처음 오시는 분께 해드리는 안내]\n\nQ. 가격은 어느 정도예요?\nA. [대략적인 가격대]\n\nQ. "${v.worry}" 이런 경우도 괜찮나요?\nA. 네, 오히려 그런 분들이 제일 많이 오세요. [한 줄 설명]\n\n더 궁금한 건 댓글로 물어봐 주세요. 다 답해드릴게요 💬`,
+   shot:`질문을 화면에 띄우고 ${v.boss}님이 목소리로 답하는 영상 (손만 나와도 OK)`}),
+  v=>({hook:`"이런 것도 물어봐도 되나요?" 네, 됩니다`,
+   body:`${v.who}들이 물어보기 민망해하시는 질문들이 있어요.\n\n💬 "${v.worry}"\n💬 "[자주 받는 질문 2]"\n💬 "[자주 받는 질문 3]"\n\n전부 괜찮은 질문이에요. 모르는 걸 물어보는 게 제일 현명한 거예요.\n댓글에 질문 남겨주시면 다음 글에서 답해드릴게요 🙂`,
+   shot:`말풍선 3개를 하나씩 띄우는 카드뉴스`})
+ ]},
+ {day:'일', type:'사장님 이야기', tag:'사장님일기', v:[
+  v=>({hook:`제가 ${j(v.biz,'을/를')} 시작한 진짜 이유`,
+   body:`가끔 "왜 이 일을 하세요?" 하고 물어보세요.\n\n[시작하게 된 계기 한두 줄]\n\n그래서 지금도 "${v.strength}" 이것만큼은 꼭 지키려고 해요.\n${j(v.name,'을/를')} 찾아주시는 ${v.who}들 덕분에 오늘도 버팁니다. 감사합니다 🙏`,
+   shot:`${v.boss}님 뒷모습이나 일하는 손 + 일하는 공간, 잔잔한 음악`}),
+  v=>({hook:`한 주 마무리, ${v.name} ${v.boss}의 일기`,
+   body:`이번 주도 무사히 마쳤어요.\n\n가장 기억에 남는 순간은 [이번 주 기억에 남는 일]이었어요.\n\n다음 주에도 "${v.strength}" 그 마음 그대로 준비할게요.\n${v.who}들도 편안한 일요일 보내세요 ☺️`,
+   shot:`하루 일을 마친 뒤 정리된 책상이나 작업대 사진 한 장`})
+ ]}
+];
+
+/* 신청 띠 항목: [이름, 오른쪽 표시] — 가격이 정해지면 바꾸세요 */
+const OFFER_ROWS = [['한 달치 글감 30개','맞춤 작성'],['바로 찍는 릴스 대본','4개'],['업종 해시태그 세트','30개']];
+
+const $=id=>document.getElementById(id);
+let state=null, picks=[];
+const COVERS=['c-sign','c-night','c-paper'];
+
+function buildState(r){
+  const biz=r.biz.trim(), worry=r.worry.trim().replace(/^["“]|["”]$/g,'');
+  const cat=pickCat(biz), nameIn=(r.name||'').trim();
+  return {
+    biz, worry, news:(r.news||'').trim(), region:(r.region||'').trim(),
+    name: nameIn || '저희 '+placeWord(biz,cat.place), nameRaw:nameIn,
+    strength:(r.strength||'').trim() || '한 분 한 분 내 가족처럼 챙기기',
+    ...cat
+  };
+}
+function readInputs(){const o={};['biz','worry','news','name','region','strength'].forEach(k=>o[k]=$(k).value);return o}
+
+function hashtags(v,dayTag){
+  const b=v.biz.replace(/\s/g,''), r=v.region.replace(/\s/g,''), n=v.nameRaw.replace(/\s/g,'');
+  const t=[`#${b}`];
+  if(r){ t.push(`#${r}${b}`, `#${r}`, `#${r}${v.tag}`); }
+  else t.push(`#동네${b}`, `#${b}추천`);
+  if(n) t.push(`#${n}`);
+  t.push(`#${dayTag}`, '#소상공인');
+  return [...new Set(t)].join(' ');
+}
+function postText(i){
+  const d=DAYS[i], p=d.v[picks[i]](state);
+  return `${p.hook}\n\n${p.body}\n\n${hashtags(state,d.tag)}`;
+}
+const fmt=s=>esc(s).replace(/\[([^\]]+)\]/g,'<span class="ph">$1</span>');
+
+const ICONS=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-3.2-6.4L20 4l-.6 4A8 8 0 0 1 20 12z"/></svg>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7z"/></svg>
+<svg class="save" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>`;
+
+function render(){
+  const v=state;
+  const shop=v.nameRaw||v.name;
+  const init=(shop.replace(/^저희\s*/,'').trim().charAt(0))||'업';
+  $('rtitle').textContent=`${v.biz} · 일주일 글감`;
+  $('week').innerHTML=DAYS.map((d,i)=>`<button type="button" data-go="${i}"><b>${d.day}</b><small>${d.type.replace(' 글','')}</small></button>`).join('');
+  $('posts').innerHTML=DAYS.map((d,i)=>{
+    const p=d.v[picks[i]](v);
+    const len=[...postText(i)].length;
+    const size=p.hook.length>30?'long':p.hook.length>18?'mid':'';
+    const cov=COVERS[i%3];
+    const hook=`<p class="cover-hook ${size}">${esc(p.hook)}</p>`;
+    return `<article class="post" id="day-${i}">
+      <header class="post-head"><span class="ava">${esc(init)}</span>
+        <div><b>${esc(shop)}</b><small>${d.day}요일 · ${d.type}</small></div>
+        <button class="copy" type="button" data-i="${i}">글 복사</button></header>
+      <div class="cover ${cov}"><span class="cover-day">${d.day}요일</span><span class="cover-size">1080×1350</span>
+        ${cov==='c-paper'?`<div class="hook-wrap">${hook}</div>`:hook}
+        <span class="cover-shop">${esc(shop)}</span></div>
+      <div class="actions">${ICONS}</div>
+      <div class="caption">
+        <p class="hook"><b>${esc(shop.replace(/\s/g,''))}</b>${fmt(p.hook)}</p>
+        <p class="body">${fmt(p.body)}</p>
+        <p class="tags">${esc(hashtags(v,d.tag))}</p>
+      </div>
+      <div class="post-foot"><span class="lbl">이렇게 찍어보세요</span><span>${fmt(p.shot)}</span>
+        <span class="count">캡션 ${len.toLocaleString()} / 2,200자</span></div>
+    </article>`;
+  }).join('');
+}
+
+function copy(text,msg){
+  const done=()=>toast(msg);
+  try{
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(text).then(done,()=>fallback(text,done));return}
+  }catch(e){}
+  fallback(text,done);
+}
+function fallback(text,done){
+  const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';
+  document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove();done();
+}
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),1800)}
+
+function show(raw,{fresh=true,example=false}={}){
+  state=buildState(raw);
+  picks=DAYS.map((d,i)=>fresh||picks[i]===undefined?Math.floor(Math.random()*d.v.length):(picks[i]+1)%d.v.length);
+  render();
+  $('exBadge').hidden=!example;
+}
+let lastRaw=null, lastExample=true;
+
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const raw=readInputs();
+  if(!raw.biz.trim()||!raw.worry.trim()){
+    $('err').textContent=!raw.biz.trim()?'1번 칸에 가게 종류를 적어주세요.':'2번 칸에 손님 고민을 한 줄 적어주세요.';
+    (!raw.biz.trim()?$('biz'):$('worry')).focus();return;
+  }
+  $('err').textContent='';
+  lastRaw=raw;lastExample=false;
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+  show(raw);
+  $('result').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  toast('7일치 글감이 나왔어요');
+});
+$('again').onclick=()=>{show(lastRaw,{fresh:false,example:lastExample});toast('새 버전으로 바꿨어요')};
+$('copyAll').onclick=()=>copy(DAYS.map((d,i)=>`[${d.day}요일 · ${d.type}]\n${postText(i)}`).join('\n\n──────────\n\n'),'7개 전부 복사했어요');
+$('posts').addEventListener('click',e=>{const b=e.target.closest('.copy');if(b)copy(postText(+b.dataset.i),'복사했어요. 인스타에 붙여넣으세요')});
+$('week').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)$('day-'+b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})});
+$('shareBtn').onclick=()=>{
+  const text='업종이랑 손님 고민만 적으면 일주일치 SNS 글이 1분 만에 나와요. 무료예요!';
+  if(navigator.share){navigator.share({title:'업글미 글감 공장',text,url:location.href}).catch(()=>{})}
+  else copy(text+'\n'+location.href,'링크를 복사했어요. 카톡에 붙여넣어 보내주세요');
+};
+
+$('chips').innerHTML=EXAMPLES.map((e,i)=>`<button class="chip" type="button" data-i="${i}" aria-pressed="${i===0}">${esc(e.label.replace(/^\S+\s/,''))}</button>`).join('');
+$('chips').addEventListener('click',ev=>{
+  const c=ev.target.closest('.chip');if(!c)return;
+  document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===c)));
+  lastRaw=EXAMPLES[+c.dataset.i];lastExample=true;
+  show(lastRaw,{example:true});
+  if(innerWidth<=900)$('result').scrollIntoView({behavior:'smooth'});
+});
+
+$('ctaTitle').textContent=CONFIG.ctaTitle;
+$('ctaDesc').textContent=CONFIG.ctaDesc;
+$('ctaList').innerHTML=OFFER_ROWS.map(([a,b])=>`<li>${esc(a)}<span>${esc(b)}</span></li>`).join('');
+$('ctaPrice').textContent=CONFIG.price;
+$('ctaList2').textContent='정가 '+CONFIG.listPrice;
+$('ctaBtn').textContent=CONFIG.ctaButton+' →';
+if(CONFIG.ctaUrl){$('ctaBtn').href=CONFIG.ctaUrl}
+else{$('ctaBtn').href='#';$('ctaBtn').onclick=e=>{e.preventDefault();toast('신청 링크 준비 중이에요')}}
+
+lastRaw=EXAMPLES[0];show(lastRaw,{example:true});
+</script>
+</body>
+</html>
